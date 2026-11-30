@@ -1,12 +1,12 @@
 """
 HDMI Manager for the Tildagon badge.
 
-Manages the rp2350-hdmi-hexpansion HDMI Mirror hexpansion (VID 0x1969,
+Manages the tildagon-HDMI-hextension HDMI Mirror hexpansion (VID 0x1969,
 PID 0x4544, friendly name "HDMI-HEX"): shows whether it's plugged in and
 mirroring, lets you attach/detach the mirror, and shows its identity.
 
 This hexpansion's RP2350 receiver only ever correctly speaks one
-protocol -- TDHD-header framing at 10MHz (see rp2350-hdmi-hexpansion's
+protocol -- TDHD-header framing at 10MHz (see tildagon-HDMI-hextension's
 own eeprom_i2c.c / pio-testcard's spi_slave_rx.pio). Driving it with a
 different protocol (e.g. a GC9A01 screen's 40MHz init sequence) crashed
 it during development, so this app deliberately has no driver picker --
@@ -42,7 +42,7 @@ CTRL_ADDR = 0x20
 CTRL_BOOST_EN = 0x01
 
 # LS_A is wired to the RP2350's RUN pin: pulling it low resets the board.
-# Same pulse as rp2350-hdmi-hexpansion's own badge_app, with the same
+# Same pulse as tildagon-HDMI-hextension's own badge_app, with the same
 # settle time before attaching so the RP2350 has finished rebooting.
 RESET_PULSE_MS = 10
 RESET_SETTLE_MS = 1500

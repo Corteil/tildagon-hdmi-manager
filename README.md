@@ -1,6 +1,6 @@
 # HDMI Manager
 
-A Tildagon badge app for the [rp2350-hdmi-hexpansion](https://github.com/Corteil/rp2350-hdmi-hexpansion)
+A Tildagon badge app for the [tildagon-HDMI-hextension](https://github.com/Corteil/tildagon-HDMI-hextension)
 HDMI Mirror hexpansion (VID `0x1969`, PID `0x4544`, friendly name
 `HDMI-HEX`).
 
