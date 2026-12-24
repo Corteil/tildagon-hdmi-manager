@@ -25,7 +25,7 @@ gives you two tiles, cycled with Left/Right:
   the app re-applies the saved setting after the hexpansion mounts and after
   its own reset. **Round mask** on (the default) shows the badge's picture as a
   circle; off shows the whole square. It is saved as `hdmi_round_mask`, sent the
-  same way (byte `0x21`), and needs hexpansion firmware newer than `pico2-v5`:
+  same way (byte `0x21`), and needs hexpansion firmware `pico2-v6` or newer:
   with older firmware it shows `--` and does nothing.
 
 This hexpansion's RP2350 receiver only ever correctly speaks one
