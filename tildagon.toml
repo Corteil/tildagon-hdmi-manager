@@ -24,4 +24,4 @@ url = "https://github.com/Corteil/tildagon-hdmi-manager"
 description = "Status, attach/detach and identity for the HDMI-hextension screen mirror."
 
 # Version number of your app.  Must be an integer!
-version = "1"
+version = "2"

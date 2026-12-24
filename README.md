@@ -58,8 +58,10 @@ attaching is enough without the reset.
 
 ## Installing
 
-Install from the Tildagon app store, or sideload the folder to
-`/apps/tildagon_hdmi_manager/`. A sideloaded copy also needs a
+Not in the Tildagon app store yet: standard badge firmware has no display mirroring
+([badge firmware PR #454](https://github.com/emfcamp/badge-2024-software/pull/454)). Download the
+[latest release](https://github.com/Corteil/tildagon-hdmi-manager/releases/latest) and copy the
+folder to `/apps/tildagon_hdmi_manager/`. A sideloaded copy also needs a
 `metadata.json` (name, category, author, description, version) next to
 `app.py`: the app store generates it from `tildagon.toml`, but without it
 the launcher lists the app under its folder name.
