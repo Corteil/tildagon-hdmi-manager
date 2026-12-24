@@ -40,6 +40,9 @@ FACES = ("status", "info")
 EEPROM_I2C_ADDR = 0x50
 CTRL_ADDR = 0x20
 CTRL_BOOST_EN = 0x01
+# The next byte: 1 hides the corners of the picture behind a circle, 0 shows
+# the whole square. Firmware without it (up to pico2-v5) reads back 0xFF.
+MASK_ADDR = 0x21
 
 # LS_A is wired to the RP2350's RUN pin: pulling it low resets the board.
 # Same pulse as tildagon-HDMI-hextension's own badge_app, with the same
@@ -167,6 +170,7 @@ class HDMIManager(app.App):
         self._editing = False
         self._sel = 0
         self._boost_cache = None
+        self._mask_cache = None  # None: not read, or not supported
 
         self._led_phase = 0
         self._led_state = None
@@ -225,6 +229,7 @@ class HDMIManager(app.App):
             self.header = None
             self._wait_ms = 0
             self._then_attach = False
+            self._mask_cache = None
 
     # --- mirror state ---------------------------------------------------
 
@@ -310,6 +315,7 @@ class HDMIManager(app.App):
             self._boost_write(saved, remember=False)
         else:
             self._boost_cache = cur
+        self._mask_sync()
         return True
 
     async def _boost_sync_retry(self):
@@ -335,6 +341,35 @@ class HDMIManager(app.App):
         cur = self._boost_read()
         if cur is not None:
             self._boost_cache = cur
+
+    # --- round mask (firmware control register) ------------------------
+
+    def _mask_read(self):
+        """True/False from the firmware, or None if it can't be read or the
+        firmware is too old to have it."""
+        if self.port is None:
+            return None
+        try:
+            v = self._ctrl_i2c().readfrom_mem(EEPROM_I2C_ADDR, MASK_ADDR, 1, addrsize=16)[0]
+        except Exception as e:
+            print("HDMI Manager: mask read failed:", e)
+            return None
+        return bool(v) if v in (0, 1) else None
+
+    def _mask_write(self, on):
+        try:
+            self._ctrl_i2c().writeto_mem(
+                EEPROM_I2C_ADDR, MASK_ADDR, bytes([1 if on else 0]), addrsize=16)
+        except Exception as e:
+            print("HDMI Manager: mask write failed:", e)
+        self._mask_cache = self._mask_read()
+
+    def _mask_sync(self):
+        """Push the saved mask setting to the firmware if it differs."""
+        self._mask_cache = self._mask_read()
+        saved = bool(_get("hdmi_round_mask", True))
+        if self._mask_cache is not None and self._mask_cache != saved:
+            self._mask_write(saved)
 
     def _detach(self):
         try:
@@ -402,6 +437,7 @@ class HDMIManager(app.App):
                     cur = self._boost_read()
                     if cur is not None:
                         self._boost_cache = cur
+                    self._mask_cache = self._mask_read()
 
         self._update_leds(delta)
 
@@ -410,12 +446,17 @@ class HDMIManager(app.App):
             ("hdmi_auto_attach", "Auto-attach", _get("hdmi_auto_attach", True)),
             ("boost", "5V boost",
              self._boost_saved() if self._boost_cache is None else self._boost_cache),
+            ("mask", "Round mask", self._mask_cache),
         ]
 
     def _menu_toggle(self):
         key, label, cur = self._menu_items()[self._sel]
         if key == "boost":
             self._boost_write(not cur)
+        elif key == "mask":
+            if cur is not None:
+                _set("hdmi_round_mask", not cur)
+                self._mask_write(not cur)
         else:
             _set(key, not cur)
 
@@ -505,27 +546,27 @@ class HDMIManager(app.App):
             ("Unique", str(unique) if unique is not None else "--"),
         ]
         ctx.font_size = 14
-        y = -60
+        y = -68
         for label, val in rows:
             ctx.text_align = ctx.LEFT
             ctx.rgb(0.5, 0.6, 0.8).move_to(-82, y).text(label)
             ctx.text_align = ctx.RIGHT
             ctx.rgb(0.9, 0.9, 0.9).move_to(82, y).text(val)
-            y += 20
+            y += 18
 
         items = self._menu_items()
-        y = 30
+        y = 10
         for idx, (key, label, cur) in enumerate(items):
             sel = self._editing and idx == self._sel
             if sel:
                 ctx.rgb(0.16, 0.26, 0.42)
-                ctx.rectangle(-94, y - 13, 188, 26).fill()
+                ctx.rectangle(-94, y - 12, 188, 24).fill()
             ctx.text_align = ctx.LEFT
             ctx.rgb(0.65, 0.8, 1.0).move_to(-78, y).text(label)
             ctx.text_align = ctx.RIGHT
             ctx.rgb(*((1.0, 0.95, 0.4) if sel else (0.92, 0.92, 0.92)))
             ctx.move_to(78, y).text("--" if cur is None else ("on" if cur else "off"))
-            y += 26
+            y += 24
 
         ctx.font_size = 11
         ctx.rgb(0.55, 0.6, 0.7)

@@ -16,14 +16,17 @@ gives you two tiles, cycled with Left/Right:
   (pulsing `LS_A` to its `RUN` pin), waits 1.5 s for it to reboot
   (the tile shows "Resetting..." and ignores OK meanwhile), then
   attaches. Needs `LS_A` wired to `RUN`; without it OK just attaches.
-- **Info** — identity (VID/PID, friendly name, unique ID) and two toggles:
-  auto-attach-on-mount and the **5V boost** for the HDMI +5V pin (OK to
+- **Info** — identity (VID/PID, friendly name, unique ID) and three toggles:
+  auto-attach-on-mount, the **5V boost** for the HDMI +5V pin and the **round mask** (OK to
   edit, Up/Down to pick, Left/Right to toggle, OK again to close). The
   boost setting (`hdmi_boost`, default on) is saved like auto-attach and
   written to the RP2350 firmware over the hexpansion's EEPROM I2C
   (control byte at `0x20`, bit 0). The firmware boots with the boost off, so
   the app re-applies the saved setting after the hexpansion mounts and after
-  its own reset.
+  its own reset. **Round mask** on (the default) shows the badge's picture as a
+  circle; off shows the whole square. It is saved as `hdmi_round_mask`, sent the
+  same way (byte `0x21`), and needs hexpansion firmware newer than `pico2-v5`:
+  with older firmware it shows `--` and does nothing.
 
 This hexpansion's RP2350 receiver only ever correctly speaks one
 protocol — a `TDHD`-header frame at 10MHz. There's deliberately no
@@ -50,7 +53,8 @@ If `LS_A` isn't wired, or the automatic reset misses, the manual sequence
 still works: **detach** the mirror here (OK on the Status tile while
 Mirroring), press the **physical reset button** on the RP2350 board, then
 **attach** again (OK). The order matters: the reset goes between detach and
-attach, not after.
+attach, not after. With hexpansion firmware `pico2-v5` or newer, detaching and
+attaching is enough without the reset.
 
 ## Installing
 
